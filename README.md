@@ -1,119 +1,155 @@
 <p align="center">
-  <img src="./icon.png" alt="Lectio" width="104">
+  <img src="./icon.png" width="104" alt="Icona di Lectio">
 </p>
 
 <h1 align="center">Lectio</h1>
+<p align="center"><strong>Il tuo diario di lettura, pagina dopo pagina.</strong></p>
+<p align="center">Gratuito · Senza pubblicità · Senza registrazione</p>
 
 <p align="center">
-  Un diario personale per ricordare cosa leggi, quanto tempo dedichi alla lettura e cosa ti lascia ogni libro.
-</p>
-
-<p align="center">
-  <strong><a href="https://expo.dev/artifacts/eas/EV2nv6CW5xuNNu0NsgoLACH7DwBF5wy_vLGuwv5zMhw.apk">Scarica per Android · APK 0.1.12</a></strong> ·
-  <strong><a href="https://christianbracco.github.io/lectio/">Apri su iPhone o web</a></strong> ·
-  <a href="#installazione-su-android">Installa su Android</a> ·
-  <a href="#installazione-su-iphone">Installa su iPhone</a> ·
-  <a href="#backup-e-ripristino">Salva il diario</a>
+  <a href="https://github.com/ChristianBracco/lectio/releases/tag/v0.1.12"><strong>Android · Versione 0.1.12</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://christianbracco.github.io/lectio/"><strong>iPhone · Apri in Safari</strong></a>
 </p>
 
 > A chi legge in viaggio, a chi ruba una pagina prima di dormire e a chi porta sempre un libro con sé.
 
-Lectio è gratuita, senza pubblicità e senza registrazione. Puoi installarla su Android, usarla nel browser o aggiungerla alla schermata Home dell’iPhone. Ogni lettore ha una biblioteca personale sul proprio dispositivo.
+Quanto manca alla fine del libro che stai leggendo? Registra una sessione e Lectio stimerà quando lo finirai, tenendo conto del tuo ritmo e del tempo che dedichi alla lettura nei giorni feriali e festivi.
 
-## Installazione su Android
+Puoi seguire più libri contemporaneamente, ritrovare le tue recensioni e distinguere le nuove letture dalle riletture nella sfida annuale.
 
-**[Scarica Lectio 0.1.12 per Android](https://expo.dev/artifacts/eas/EV2nv6CW5xuNNu0NsgoLACH7DwBF5wy_vLGuwv5zMhw.apk)** · [Scheda della build su Expo](https://expo.dev/accounts/christianbracco/projects/lectio-personal/builds/27b5f93a-f138-42ec-bf8b-6c671a1102d8)
+| Dispositivo | Come iniziare | Guida |
+| --- | --- | --- |
+| Android | [Scarica l’APK 0.1.12 da Expo](https://expo.dev/artifacts/eas/EV2nv6CW5xuNNu0NsgoLACH7DwBF5wy_vLGuwv5zMhw.apk) | [Installa o aggiorna](#android) |
+| iPhone | [Apri Lectio in Safari](https://christianbracco.github.io/lectio/) | [Aggiungi alla schermata Home](#iphone) |
 
-L’APK è il file di installazione dell’app Android. Puoi usarla senza Expo Go e senza collegarti a un computer.
+[Prima lettura](#prima-lettura) · [Funzioni](#funzioni) · [Backup e ripristino](#backup-e-ripristino) · [Domande frequenti](#domande-frequenti)
+
+## Android
+
+Lectio si installa direttamente sul telefono tramite un file APK. Non occorrono Expo Go, un account Expo o un computer.
 
 ### Prima installazione
 
-1. Apri il link di download sul telefono. Al termine, tocca la notifica oppure apri il file con estensione `.apk` nella cartella **Download**.
-2. Se Android chiede un’autorizzazione, verifica che il file provenga dal link del progetto. Tocca **Impostazioni** e abilita temporaneamente **Consenti da questa origine** per il browser o il gestore file che stai usando.
-3. Torna alla schermata di installazione e tocca **Installa**, poi **Apri**. In alto dovresti leggere **Diario personale · v0.1.12**.
-4. Se hai abilitato il permesso, cerca **Installa app sconosciute** nelle impostazioni di Android, seleziona la stessa app e disattiva **Consenti da questa origine**. Lascia attivo Google Play Protect.
+1. Apri la [release Android 0.1.12](https://github.com/ChristianBracco/lectio/releases/tag/v0.1.12) dal telefono. In **Assets** scegli il file che termina in `.apk`. Puoi anche usare il [download diretto da Expo](https://expo.dev/artifacts/eas/EV2nv6CW5xuNNu0NsgoLACH7DwBF5wy_vLGuwv5zMhw.apk).
+2. Apri il file dalla notifica di download o dalla cartella **Download**. Gli archivi **Source code** contengono i sorgenti e non servono per installare l’app.
+3. Se Android richiede un’autorizzazione, verifica la provenienza del file e abilita temporaneamente **Consenti da questa origine** per il browser o il gestore file che stai usando.
+4. Torna alla schermata di installazione, tocca **Installa** e poi **Apri**. In alto vedrai la versione di Lectio.
+5. Se hai abilitato il permesso, cerca **Installa app sconosciute** nelle impostazioni del telefono e disattivalo per la stessa app. Mantieni attivo Google Play Protect.
 
-I nomi dei menu possono variare a seconda del telefono. Consulta la [guida Android di Google](https://support.google.com/android/answer/9457058?hl=it) se non trovi l’opzione.
+I nomi dei menu possono cambiare a seconda del telefono. Consulta la [guida ufficiale di Android](https://support.google.com/android/answer/9457058?hl=it) per i dettagli.
 
-### Aggiornare Lectio senza perdere le letture
+### Aggiornamento
 
-1. Nella versione già installata apri **Altro → Backup e dati → Esporta backup JSON**. Conserva il file fuori dall’app.
-2. Scarica e apri il nuovo APK sullo stesso telefono. Scegli **Aggiorna**.
-3. Riapri Lectio e verifica la versione, i libri e le ultime sessioni.
+1. Apri **Altro → Backup e dati → Esporta backup JSON** e conserva il file fuori dall’app.
+2. Scarica il nuovo APK dalle [release di Lectio](https://github.com/ChristianBracco/lectio/releases) e aprilo sullo stesso telefono.
+3. Scegli **Aggiorna**. Al termine verifica la versione, i libri e le ultime sessioni.
 
-> Se Android segnala un conflitto o propone una nuova installazione quando hai già Lectio, fermati. **Non disinstallare l’app e non cancellarne i dati.** Verifica di avere l’APK corretto. La versione 0.1.12 ha identificativo `it.lectio.diario` e codice versione `12`.
+> Se Android segnala un conflitto o propone una nuova installazione quando hai già Lectio, fermati. **Non disinstallare l’app e non cancellarne i dati.** La versione 0.1.12 ha identificativo `it.lectio.diario` e codice versione `12`.
 
-### Dove trovare le funzioni su Android
+## iPhone
 
-- **Oggi** mostra i libri in lettura e il cronometro.
-- **Libri → Completati** raccoglie i libri finiti, le stelle e le recensioni.
-- **Sfida** e **Attività** mostrano gli obiettivi annuali e il registro delle letture.
-- **Altro → Backup e dati** permette di esportare il diario o scegliere **Ripristina backup JSON**. Il ripristino sostituisce i dati locali.
+Lectio per iPhone è un’app web installabile dalla schermata di Safari. Non occorre passare dall’App Store.
 
-## Installazione su iPhone
-
-1. Apri [Lectio](https://christianbracco.github.io/lectio/) in **Safari**.
+1. Apri [Lectio](https://christianbracco.github.io/lectio/) in **Safari**. Se hai ricevuto il link in un messaggio, aprilo in Safari prima di continuare.
 2. Tocca **Condividi** e scegli **Aggiungi alla schermata Home**.
-3. Se compare **Apri come app web**, attiva l’opzione e tocca **Aggiungi**.
-4. Avvia Lectio dalla nuova icona mentre sei ancora online. In **Dati**, attendi che compaia **Diario disponibile offline**.
+3. Se compare **Apri come app web**, attiva l’opzione. Conferma con **Aggiungi**.
+4. Avvia Lectio dalla nuova icona mentre sei ancora online. In **Dati** attendi la conferma **Diario disponibile offline**.
 
-Apri Lectio dall’icona anche per aggiungere il primo libro o importare un backup. Safari e l’app nella schermata Home possono conservare copie separate del diario.
+**Aggiungi il primo libro o importa il backup dall’icona sulla Home.** Safari e l’app installata possono conservare copie separate del diario.
 
-## La prima lettura su iPhone e web
+Puoi scegliere se mostrare la dedica a ogni apertura. Per rileggerla o cambiare la preferenza, vai in **Dati → Preferenze**.
 
-1. In **Libri**, tocca **+ Libro**. Scansiona il codice a barre sul retro del volume oppure digita l’ISBN e scegli **Cerca per ISBN**. Puoi anche inserire i dati a mano.
+[Guida Apple alle app web su iPhone](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
+
+## Prima lettura
+
+1. In **Libri**, tocca **+ Libro**. Scansiona il codice a barre sul retro del volume oppure digita l’ISBN e scegli **Cerca per ISBN**. Puoi anche compilare la scheda a mano.
 2. Controlla il numero di pagine della tua edizione. Se hai già iniziato il libro, indica la pagina raggiunta e salva.
-3. Tocca **Leggi** per avviare il cronometro. Quando scegli **Concludi**, inserisci le pagine lette nella sessione. Se sei passato da pagina 40 a pagina 58, scrivi **18**.
-4. A fine libro, scegli **Termina** per registrare la data, assegnare fino a cinque stelle e scrivere una recensione.
+3. Avvia il cronometro e leggi. Quando concludi la sessione, fai attenzione al nome del campo.
 
-## Esplora il diario su iPhone e web
+**Esempio.** Hai iniziato a pagina 40 e sei arrivato a pagina 58.
 
-| Sezione | Cosa puoi fare |
-| --- | --- |
-| Oggi | Controllare i minuti di lettura, le pagine del giorno e la data prevista di fine libro. |
-| Libri | Cercare per titolo o autore e scegliere una copertina dalle tue foto. |
-| Finiti | Ordinare i libri per data, stelle, tempo, pagine, titolo o autore. |
-| Sessioni | Aggiungere una lettura senza cronometro o correggere una registrazione. |
-| Sfida | Fissare obiettivi annuali distinti per nuove letture e riletture. |
-| Anno | Vedere sul calendario i giorni in cui hai letto e i totali dell’anno. |
-| Dati | Personalizzare la routine, rileggere la dedica e gestire i backup. |
+| Dove registri la lettura | Comandi | Numero da inserire |
+| --- | --- | --- |
+| Android con cronometro | Oggi → Inizia → Termina | **58** in *Pagina raggiunta* |
+| Android con sessione manuale | Oggi → + Sessione manuale | **18** in *Pagine lette nella sessione* |
+| iPhone con cronometro | Leggi → Concludi | **18** in *Pagine lette* |
+| iPhone con sessione manuale | Sessioni → + Sessione | **18** in *Pagine lette* |
+
+Quando finisci un libro, puoi assegnargli da una a cinque stelle e scrivere una recensione personale. Se lo segni come terminato senza aver registrato tutte le pagine, Lectio conteggia quelle mancanti senza aggiungere minuti di lettura.
+
+## Funzioni
+
+| Cosa vuoi fare | Android | iPhone |
+| --- | --- | --- |
+| Vedere i progressi e la data prevista di fine lettura | Oggi | Oggi |
+| Aggiungere un libro o modificare la scheda | Libri | Libri |
+| Ritrovare i libri letti e le recensioni | Libri → Completati | Finiti |
+| Correggere una sessione | Attività | Sessioni |
+| Consultare il calendario delle letture | Attività | Anno |
+| Fissare obiettivi per nuove letture e riletture | Sfida | Sfida |
+| Personalizzare il tempo di lettura e il ritmo iniziale | Altro | Dati → Routine |
+
+Nell’archivio puoi ordinare i libri per data di conclusione, valutazione, tempo di lettura, pagine, titolo o autore.
 
 ## Backup e ripristino
 
-**Il diario è locale.** Lectio non sincronizza automaticamente dispositivi, browser o indirizzi web diversi. Prima di cambiare telefono, rimuovere l’app o cancellare i dati del browser, salva una copia del diario.
+**Ogni dispositivo conserva una copia indipendente del diario.** Non c’è sincronizzazione automatica. Prima di cambiare telefono, rimuovere Lectio o cancellare i dati del browser, esporta un backup e verifica di poterlo ritrovare.
 
-Su Android trovi i comandi in **Altro → Backup e dati**. Su iPhone e nella versione web segui questi passaggi.
+| Operazione | Android | iPhone |
+| --- | --- | --- |
+| Creare un backup | Altro → Esporta backup JSON | Dati → Esporta JSON |
+| Ripristinare il diario | Altro → Ripristina backup JSON | Dati → Importa JSON |
+| Esportare per un foglio di calcolo | Altro → Esporta biblioteca CSV / Esporta sessioni CSV | Dati → Libri CSV / Sessioni CSV |
 
-- **Salva** con **Dati → Esporta JSON**. Su iPhone scegli **Salva su File** e conserva una copia, per esempio su iCloud Drive.
-- **Ripristina** con **Dati → Importa JSON**. Controlla il numero di libri e sessioni prima di confermare. L’importazione **sostituisce** il diario presente sul dispositivo. Esportalo prima se vuoi conservarlo.
-- **Analizza** le letture con **Libri CSV** e **Sessioni CSV**. Per ripristinare il diario completo usa il JSON.
+Per trasferire il diario, concludi la sessione in corso, esporta il JSON e salva il file in una cartella accessibile dal nuovo dispositivo. Su iPhone puoi scegliere **Salva su File** e usare iCloud Drive. Apri quindi Lectio sul dispositivo di destinazione e importa il file.
 
-Il backup JSON comprende libri, sessioni, recensioni, valutazioni, routine e obiettivi. Le foto personali usate come copertine restano sul dispositivo e vanno conservate separatamente.
+> **L’importazione sostituisce il diario esistente.** Se hai già registrato letture sul secondo dispositivo, esportane prima una copia. Lectio non unisce due archivi.
 
-## Offline e privacy
+Il JSON conserva libri, sessioni, recensioni, valutazioni, routine e obiettivi. Le foto personali usate come copertine su iPhone vanno conservate separatamente. I CSV servono per analizzare le letture in un foglio di calcolo.
 
-Su Android puoi registrare le letture offline dopo l’installazione. Nella versione web, dopo il primo caricamento completo puoi usare il diario senza connessione finché il dispositivo conserva i file dell’app. Il sistema può liberare spazio eliminando dati locali. Esporta periodicamente un backup.
+## Domande frequenti
 
-- Il diario viene salvato sul dispositivo in **SQLite** su Android e in **IndexedDB** nella versione web. Lectio non carica la tua biblioteca su GitHub.
-- La fotocamera serve a leggere il codice a barre. Le immagini vengono elaborate sul dispositivo.
-- La ricerca dei dati bibliografici e delle copertine richiede Internet. Lectio può inviare l’ISBN o l’identificativo del volume a Google Libri e Open Library.
-- Il link per le mance apre PayPal. Tutte le funzioni restano gratuite.
+**Posso leggere e registrare sessioni senza Internet?**
+
+Sì. Su Android il diario funziona offline dopo l’installazione. Su iPhone occorre prima completare il caricamento online. Il sistema può liberare spazio eliminando dati web, quindi conserva un backup aggiornato. La ricerca nei cataloghi e il recupero di nuove copertine richiedono la connessione.
+
+**Lo scanner non riconosce il codice. Come procedo?**
+
+Controlla il permesso della fotocamera e inquadra il codice a barre con una buona illuminazione. In alternativa digita l’ISBN. Se il catalogo non trova la tua edizione, inserisci manualmente titolo, autore e pagine.
+
+**Ho cambiato telefono e la biblioteca è vuota. Come recupero i libri?**
+
+Apri Lectio sul vecchio dispositivo ed esporta il JSON. Se hai già un backup, segui la procedura di [ripristino](#backup-e-ripristino). Non esiste un account online da cui riscaricare il diario.
+
+## Privacy
+
+Le letture e le recensioni restano sul dispositivo, in SQLite su Android e in IndexedDB nella versione web. Lectio non pubblica la tua biblioteca su GitHub.
+
+La fotocamera legge il codice a barre sul dispositivo. Per cercare dati bibliografici e copertine, Lectio può inviare l’ISBN o l’identificativo del volume a Google Libri e Open Library. I servizi esterni ricevono i normali dati di connessione. Il collegamento per le mance apre PayPal.
+
+## Segnalazioni e suggerimenti
+
+[Apri una segnalazione su GitHub](https://github.com/ChristianBracco/lectio/issues). Indica il dispositivo, la versione del sistema operativo, la versione di Lectio e i passaggi per riprodurre il problema. Se usi la versione web, specifica anche il browser.
+
+Le segnalazioni sono pubbliche. Evita di allegare backup personali o schermate con informazioni private.
 
 ## Per chi sviluppa
 
-Lectio è una Progressive Web App in HTML, CSS e JavaScript. La versione web si avvia senza compilazione. Dalla cartella che contiene `index.html`, con Python 3 installato, esegui
+La versione web usa HTML, CSS e JavaScript. Dalla cartella che contiene `index.html`, con Python 3 installato, esegui il comando seguente.
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Apri [localhost:8000](http://localhost:8000/). Per l’installazione su telefono usa un sito HTTPS. Quando aggiorni i file dell’app, cambia la chiave della cache in `sw.js` e verifica l’elenco delle risorse offline.
+Apri [localhost:8000](http://localhost:8000/). Per l’installazione su telefono usa HTTPS. Quando aggiorni i file dell’app, cambia la chiave della cache in `sw.js` e verifica l’elenco delle risorse offline.
 
-Nella versione web la scansione dei codici a barre utilizza [ZXing-WASM](https://github.com/Sec-ant/zxing-wasm). Consulta la [licenza del componente](./LICENSE-ZXing.txt).
+La scansione dei codici a barre nella versione web utilizza [ZXing-WASM](https://github.com/Sec-ant/zxing-wasm). Consulta la [licenza del componente](./LICENSE-ZXing.txt).
 
 ## Offrimi un caffè
 
-Se Lectio ti fa compagnia tra una pagina e l’altra e vuoi contribuire al suo sviluppo, puoi scegliere liberamente l’importo.
+Se Lectio ti fa compagnia tra una pagina e l’altra e vuoi sostenerne lo sviluppo, puoi offrirmi un caffè. Scegli tu l’importo. Tutte le funzioni restano gratuite.
 
 **[☕ Sostieni Lectio con PayPal](https://paypal.me/CBSoftwareSolutions)**
 
