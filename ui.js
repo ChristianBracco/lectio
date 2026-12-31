@@ -28,18 +28,35 @@ function calendar(){
  while(d.getMonth()===m){let t=totals[M.dateKey(d)];html+='<span class="'+(t?'read':'')+'" title="'+clock(t||0)+'">'+d.getDate()+'</span>';d=M.addDays(d,1)}
  return card(html+'</div>')}).join('')+'</div>'
 }
-function protectionCard(full=false){
+function backupIsRecent(now=Date.now()){
+ return Number.isFinite(lastBackup)&&lastBackup>0&&now>=lastBackup&&now-lastBackup<7*86400000;
+}
+function backupShortcut(){
+ const recent=backupIsRecent();
+ const label=recent?'Backup e dati':lastBackup?'Backup da aggiornare':'Backup da fare';
+ return btn('tab:6',label,'backup-shortcut'+(recent?'':' backup-overdue'));
+}
+function updateBackupShortcut(){
+ const button=document.querySelector('.backup-shortcut');
+ if(!button)return;
+ const recent=backupIsRecent();
+ button.classList.toggle('backup-overdue',!recent);
+ button.textContent=recent?'Backup e dati':lastBackup?'Backup da aggiornare':'Backup da fare';
+}
+function protectionCard(){
  const hasData=s.books.length||s.sessions.length;
  const status={granted:'Persistenza concessa dal browser', 'not-granted':'Persistenza non concessa',unsupported:'Persistenza non supportata',unknown:'Persistenza non verificata'}[storageState];
  const date=lastBackup?new Date(lastBackup).toLocaleString('it-IT'):'Mai confermato';
- return card('<h3>Protezione del diario</h3><p>Ultimo backup confermato: '+esc(date)+'</p>'+ (hasData&&backupDue()?'<p class="backup-warning" role="status">⚠ Salva una copia esterna del diario: ci sono dati senza un backup recente.</p>':'')+row(btn('export:backup','Salva backup JSON','primary')+(full?btn('persist','Richiedi persistenza'):btn('tab:6','Protezione e dati')))+(full?'<p>'+esc(status)+'</p><small>La persistenza riduce il rischio di eliminazione automatica, ma non protegge dalla cancellazione dei dati del sito. Salva il JSON in File, iCloud Drive, OneDrive o una cartella esterna al browser. Le copertine personali non sono incluse. Il salvataggio esterno non è automatico.</small>':''));
+ return card('<h3>Protezione del diario</h3><p>Ultimo backup confermato: '+esc(date)+'</p>'+ (hasData&&!backupIsRecent()?'<p class="backup-warning" role="status">⚠ Salva una copia esterna del diario: non risulta un backup confermato negli ultimi sette giorni.</p>':'')+row(btn('export:backup','Salva backup JSON','primary')+btn('persist','Richiedi persistenza'))+'<p>'+esc(status)+'</p><small>La persistenza riduce il rischio di eliminazione automatica, ma non protegge dalla cancellazione dei dati del sito. Salva il JSON in File, iCloud Drive, OneDrive o una cartella esterna al browser. Le copertine personali non sono incluse. Il salvataggio esterno non è automatico.</small>');
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateBackupShortcut()});
+setInterval(updateBackupShortcut,60000);
 function render(){
  $('nav').innerHTML=tabs.map((t,i)=>btn('tab:'+i,['Oggi','Libri','Finiti','Sessioni','Sfida','Anno','Dati'][i],page===i?'active':'')).join('');
  let html='<header><h2>'+tabs[page]+'</h2>'+([4,5].includes(page)?row(btn('prev','‹')+year+btn('next','›')):page<2?btn('edit:-1','+ Libro','primary'):page===3?btn('add:-1','+ Sessione','primary'):'')+'</header>';
  const list=[...s.sessions].sort((a,b)=>b.date.localeCompare(a.date)),day=list.filter(x=>x.date===today()),t=M.sum(day),ch=M.challenge(s,year),running=s.timer;
  if(running)html+=card(row('<div class="grow">'+esc(book(running.bookId).title)+'</div><time>'+clock(Math.floor(M.elapsed(running)/1000))+'</time>'+btn('pause',running.since?'Pausa':'Riprendi')+btn('end','Concludi','primary')+btn('discard','Annulla')));
- if(page===0){html+=card(offlineMarkup())+protectionCard();if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)html+=card('<strong>Installa Lectio</strong><br>Su iPhone: Safari → Condividi → Aggiungi alla schermata Home. Su Android o PC: menu del browser → Installa app (se disponibile). Apri l’icona prima di iniziare.');
+ if(page===0){html+=card('<div class="home-status">'+offlineMarkup()+backupShortcut()+'</div>');if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)html+=card('<strong>Installa Lectio</strong><br>Su iPhone: Safari → Condividi → Aggiungi alla schermata Home. Su Android o PC: menu del browser → Installa app (se disponibile). Apri l’icona prima di iniziare.');
  const reading=s.books.filter(b=>M.bookStatus(s,b)==='In lettura');
  html+=card(stats({'Pagine oggi':t.pages,'Tempo oggi':clock(t.seconds),'Obiettivo':M.target(new Date(),s.settings)+' min'})+'<progress max="'+M.target(new Date(),s.settings)*60+'" value="'+t.seconds+'"></progress>');
  if(!s.books.length)html+=card('<h3>Il tuo diario di lettura</h3><p>Porta qui libri, recensioni e sessioni da un backup Lectio oppure aggiungi il primo libro.</p>'+row(btn('import','Importa backup JSON','primary')+btn('edit:-1','Aggiungi libro')));
@@ -52,7 +69,7 @@ function render(){
  if(page===3)html+=card(sessions(list));
  if(page===4)html+=card(stats({'Nuove letture':ch.fresh+' / '+ch.goal.fresh,'Riletture':ch.again+' / '+ch.goal.again,'Libri finiti':ch.list.length})+'<p></p>'+btn('goal','Modifica obiettivi'))+'<div class="grid">'+ch.list.map(x=>item(book(x.id))).join('')+'</div>';
  if(page===5){const r=list.filter(x=>x.date.startsWith(year+'-')),z=M.sum(r);html+=card(stats({'Giorni di lettura':new Set(r.map(x=>x.date)).size,'Pagine registrate':z.pages,'Tempo':clock(z.seconds)}))+'<p>In verde i giorni di lettura. </p>'+calendar()}
- if(page===6)html+=protectionCard(true)+supportCard()+card('<h3>Preferenze</h3><label class="giftSwitch"><input id="showGift" type="checkbox" '+(giftSetting===true?'checked':'')+'> Mostra la dedica all’avvio</label>'+btn('reread','Rileggi la dedica'))+card('<h3>Lectio sul dispositivo</h3>'+offlineMarkup()+'<p>Installa Lectio dal menu del browser (su iPhone: Condividi → Aggiungi alla schermata Home). Apri la nuova icona prima di importare i dati.</p><small>Il diario è locale. Conserva un backup in File prima di rimuovere l’app. Le immagini personali non sono incluse nel JSON.</small>')+card('<h3>Trasferisci il diario</h3><p>Ogni dispositivo conserva una copia indipendente. L’importazione sostituisce il diario locale.</p>'+row(btn('export:backup','Esporta JSON','primary')+btn('import','Importa JSON')))+card('<h3>Fogli di calcolo</h3>'+row(btn('export:libri','Libri CSV')+btn('export:sessioni','Sessioni CSV')))+card('<h3>Routine</h3>'+btn('routine','Modifica minuti e velocità'))+card('<h3>Privacy</h3><p>Libri, recensioni e sessioni sono salvati in questo browser. Le immagini della fotocamera vengono elaborate sul dispositivo. Per cercare libri e copertine Lectio invia il codice ISBN o l’identificativo del volume a Google Libri e Open Library. I siti esterni ricevono i normali dati di connessione.</p>');
+ if(page===6)html+=protectionCard()+supportCard()+card('<h3>Preferenze</h3><label class="giftSwitch"><input id="showGift" type="checkbox" '+(giftSetting===true?'checked':'')+'> Mostra la dedica all’avvio</label>'+btn('reread','Rileggi la dedica'))+card('<h3>Lectio sul dispositivo</h3>'+offlineMarkup()+'<p>Installa Lectio dal menu del browser (su iPhone: Condividi → Aggiungi alla schermata Home). Apri la nuova icona prima di importare i dati.</p><small>Il diario è locale. Conserva un backup in File prima di rimuovere l’app. Le immagini personali non sono incluse nel JSON.</small>')+card('<h3>Trasferisci il diario</h3><p>Ogni dispositivo conserva una copia indipendente. L’importazione sostituisce il diario locale.</p>'+row(btn('export:backup','Esporta JSON','primary')+btn('import','Importa JSON')))+card('<h3>Fogli di calcolo</h3>'+row(btn('export:libri','Libri CSV')+btn('export:sessioni','Sessioni CSV')))+card('<h3>Routine</h3>'+btn('routine','Modifica minuti e velocità'))+card('<h3>Privacy</h3><p>Libri, recensioni e sessioni sono salvati in questo browser. Le immagini della fotocamera vengono elaborate sul dispositivo. Per cercare libri e copertine Lectio invia il codice ISBN o l’identificativo del volume a Google Libri e Open Library. I siti esterni ricevono i normali dati di connessione.</p>');
  $('main').innerHTML=html;if(db.cover)loadCovers();
  if($('#sort'))$('#sort').onchange=e=>{sort=e.target.value;render()};
  const q=$('[type=search]');if(q)q.oninput=()=>document.querySelectorAll('.grid article').forEach(el=>el.hidden=!el.innerText.toLowerCase().includes(q.value.toLowerCase())&&!el.textContent.toLowerCase().includes(q.value.toLowerCase()));
@@ -99,7 +116,7 @@ async function act(key){
  }}
 document.onclick=e=>{const a=e.target.closest('[data-act]');if(a&&!busy)act(a.dataset.act).catch(err=>alert(err.message))};
 setInterval(()=>{if(s?.timer&&$('time'))$('time').textContent=clock(Math.floor(M.elapsed(s.timer)/1000))},500);
-(async()=>{try{s=await db.load()||{...M.initial(),books:[],active:null};await loadProtection();render();if(!await local('protectionNotice')){await local('protectionNotice',true);alert('Il diario è salvato sul dispositivo, nei dati del sito. Cancellarli può eliminare tutte le letture. Salva periodicamente un backup JSON esterno dalla schermata Oggi o Dati.')} }catch(err){$('main').textContent='Impossibile aprire il diario. '+err.message}})();
+(async()=>{try{s=await db.load()||{...M.initial(),books:[],active:null};await loadProtection();render();if(!await local('protectionNotice')){await local('protectionNotice',true);alert('Il diario è salvato sul dispositivo, nei dati del sito. Cancellarli può eliminare tutte le letture. Salva periodicamente un backup JSON esterno dalla schermata Dati, raggiungibile anche dal pulsante in Oggi.')} }catch(err){$('main').textContent='Impossibile aprire il diario. '+err.message}})();
 function volumeFor(b,isbn){
  const d=D.querySelector('[name=isbn]').dataset;
  return d.code===isbn?d.volume:(b.isbn===isbn?b.volume:'')

@@ -71,7 +71,7 @@ async function checkOffline(){
  if(!worker){setOffline('Preparazione offline: attendi il primo caricamento online');return}
  const channel=new MessageChannel();
  try{const result=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('timeout')),4000);channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data)};worker.postMessage({type:'LECTIO_OFFLINE_CHECK'},[channel.port2])});
- if(result.version==='0.2.4'&&result.ready)setOffline('✓ Lectio pronta per l’utilizzo offline',true);
+ if(result.version==='0.2.5'&&result.ready)setOffline('✓ Lectio pronta per l’utilizzo offline',true);
  else setOffline('Risorse offline incomplete: ricarica quando sei online');
  }catch{setOffline('Verifica offline non riuscita: ricarica quando sei online')}finally{channel.port1.close()}
 }

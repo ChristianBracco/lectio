@@ -47,7 +47,7 @@ I nomi dei menu possono cambiare a seconda del telefono. Consulta la [guida uffi
 
 > Se Android segnala un conflitto o propone una nuova installazione quando hai già Lectio, fermati. **Non disinstallare l’app e non cancellarne i dati.** La versione 0.1.12 ha identificativo `it.lectio.diario` e codice versione `12`.
 
-## Versione web 0.2.4
+## Versione web 0.2.5
 
 Le schede dei libri non completati mostrano giorni di calendario rimanenti (oggi incluso), tempo residuo, velocità e data prevista. Prima della prima sessione si usa la velocità configurata nella routine; in seguito quella misurata sul libro.
 
@@ -163,6 +163,6 @@ Buona lettura!
 
 Christian Bracco
 
-## Protezione del diario (0.2.4)
+## Protezione del diario (0.2.5)
 
-In Oggi e Dati trovi il backup rapido e la data dell’ultimo backup confermato. Se il diario cambia e non hai confermato un backup negli ultimi sette giorni, compare un promemoria. In Dati puoi richiedere la persistenza del browser: non impedisce la cancellazione volontaria dei dati del sito. Nei browser compatibili puoi scegliere direttamente il file di destinazione; negli altri usa la condivisione o il download e conferma solo dopo aver verificato il file. Il backup esterno richiede un intervento dell’utente. Le copertine personali non sono incluse.
+La sezione Protezione del diario è solo in Dati. In Oggi trovi un pulsante rapido che apre Dati: diventa rosso se non hai mai confermato un backup o se quello confermato risale ad almeno sette giorni fa. Dopo la conferma di un nuovo backup il pulsante ritorna normale. In Dati trovi il backup rapido e la data dell’ultimo backup confermato. In Dati puoi richiedere la persistenza del browser: non impedisce la cancellazione volontaria dei dati del sito. Nei browser compatibili puoi scegliere direttamente il file di destinazione; negli altri usa la condivisione o il download e conferma solo dopo aver verificato il file. Il backup esterno richiede un intervento dell’utente. Le copertine personali non sono incluse.

@@ -26,3 +26,5 @@ output{bottom:calc(18px + env(safe-area-inset-bottom))}time{font-size:24px}progr
 .reading-estimate{margin:12px 0;padding:12px;border:1px solid #b9d6c7;border-radius:12px;background:#edf6f0;color:#183d34}.reading-estimate .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.reading-estimate b{display:block;font-size:1.05rem}.reading-estimate small{font-size:.8rem}
 
 .backup-warning{color:#8a4b16;background:#fff3df;padding:10px;border-radius:8px;font-weight:600}
+
+.home-status{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}.backup-shortcut{font-size:.84rem;padding:8px 12px;white-space:nowrap;min-height:40px}.backup-shortcut.backup-overdue{background:#ad3035;color:#fff;border-color:#ad3035}
