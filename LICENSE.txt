@@ -1,0 +1,44 @@
+LECTIO — LICENZA D'USO GRATUITA PROPRIETARIA
+Free-to-use proprietary software
+
+© 2026 Christian Bracco – CB Software Solutions
+Tutti i diritti riservati sulle componenti originali di Lectio.
+
+1. Uso consentito
+È concessa gratuitamente una licenza non esclusiva per installare ed
+utilizzare la versione ufficiale di Lectio, per scopi personali o
+professionali, sui propri dispositivi. La condivisione del collegamento
+ufficiale è consentita. Le donazioni sono facoltative.
+
+2. Diritti riservati
+Salvo autorizzazione scritta del titolare dei diritti, non è consentito
+ripubblicare o distribuire copie modificate di Lectio, commercializzare
+copie dell'applicazione, presentare una versione non ufficiale come
+ufficiale oppure rimuovere o alterare le indicazioni di paternità su copie
+redistribuite. La disponibilità pubblica del codice non equivale al rilascio
+con licenza open source. Tutti gli altri diritti non espressamente concessi
+sono riservati.
+
+3. Diritti inderogabili e GitHub
+Restano salvi i diritti riconosciuti dalla legge applicabile, inclusi quelli
+relativi alle copie di riserva necessarie, allo studio del funzionamento
+e all'interoperabilità nei casi previsti dalla legge. Restano altresì
+salve le facoltà di visualizzazione e fork previste dai termini di GitHub
+per repository pubblici. Tali facoltà non costituiscono un'autorizzazione
+generale a ripubblicare applicazioni modificate al di fuori di quanto
+consentito dai termini applicabili o dalla legge.
+
+4. Componenti di terze parti
+Questa licenza si applica esclusivamente alle componenti originali di Lectio.
+Le librerie e i componenti di terze parti rimangono soggetti alle rispettive
+licenze. In particolare, ZXing-WASM è accompagnato dal file LICENSE-ZXing.txt;
+restano intatti i diritti concessi da tale licenza.
+
+5. Disponibilità e dati
+Lectio è fornita gratuitamente nello stato in cui si trova, senza garanzia
+di disponibilità continua o di conservazione dei dati, nei limiti consentiti
+dalla legge. È consigliato conservare copie esterne dei propri dati.
+Nessuna disposizione limita i diritti inderogabili dell'utente.
+
+Versione ufficiale: https://christianbracco.github.io/lectio/
+Repository ufficiale: https://github.com/ChristianBracco/lectio

@@ -47,7 +47,7 @@ I nomi dei menu possono cambiare a seconda del telefono. Consulta la [guida uffi
 
 > Se Android segnala un conflitto o propone una nuova installazione quando hai già Lectio, fermati. **Non disinstallare l’app e non cancellarne i dati.** La versione 0.1.12 ha identificativo `it.lectio.diario` e codice versione `12`.
 
-## Versione web 0.2.5
+## Versione web 0.2.6
 
 Le schede dei libri non completati mostrano giorni di calendario rimanenti (oggi incluso), tempo residuo, velocità e data prevista. Prima della prima sessione si usa la velocità configurata nella routine; in seguito quella misurata sul libro.
 
@@ -166,3 +166,7 @@ Christian Bracco
 ## Protezione del diario (0.2.5)
 
 La sezione Protezione del diario è solo in Dati. In Oggi trovi un pulsante rapido che apre Dati: diventa rosso se non hai mai confermato un backup o se quello confermato risale ad almeno sette giorni fa. Dopo la conferma di un nuovo backup il pulsante ritorna normale. In Dati trovi il backup rapido e la data dell’ultimo backup confermato. In Dati puoi richiedere la persistenza del browser: non impedisce la cancellazione volontaria dei dati del sito. Nei browser compatibili puoi scegliere direttamente il file di destinazione; negli altri usa la condivisione o il download e conferma solo dopo aver verificato il file. Il backup esterno richiede un intervento dell’utente. Le copertine personali non sono incluse.
+
+## Licenza e copyright
+
+© 2026 Christian Bracco – CB Software Solutions. Lectio è gratuita per l’utilizzo, ma le componenti originali sono distribuite secondo una [licenza proprietaria d’uso gratuito](LICENSE.txt), non come software open source. Per la condivisione usa il [collegamento ufficiale](https://christianbracco.github.io/lectio/). Le licenze dei componenti di terze parti rimangono invariate, incluso [ZXing-WASM](LICENSE-ZXing.txt).
