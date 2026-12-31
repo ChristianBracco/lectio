@@ -47,7 +47,9 @@ I nomi dei menu possono cambiare a seconda del telefono. Consulta la [guida uffi
 
 > Se Android segnala un conflitto o propone una nuova installazione quando hai già Lectio, fermati. **Non disinstallare l’app e non cancellarne i dati.** La versione 0.1.12 ha identificativo `it.lectio.diario` e codice versione `12`.
 
-## Versione web 0.2.2
+## Versione web 0.2.3
+
+Le schede dei libri non completati mostrano giorni di calendario rimanenti (oggi incluso), tempo residuo, velocità e data prevista. Prima della prima sessione si usa la velocità configurata nella routine; in seguito quella misurata sul libro.
 
 La PWA è utilizzabile anche in Chrome ed Edge. Installa dal menu del browser quando disponibile. Attendi la conferma verde delle risorse offline in Oggi o Dati; poi prova a chiudere e riaprire l’app in modalità aereo. Non cancellare i dati del sito durante un aggiornamento.
 

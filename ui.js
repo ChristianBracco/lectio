@@ -7,11 +7,18 @@ function form(title,html,fn,label='Salva'){
  D.innerHTML=`<form><h3>${title}</h3>${html}<header>${btn('cancel','Annulla')}<button class="primary">${label}</button></header></form>`;
  D.querySelector('form').onsubmit=async e=>{e.preventDefault();try{await fn(Object.fromEntries(new FormData(e.target)))}catch(err){alert(err.message)}};D.showModal()
 }
+function estimate(b){
+ const now=new Date(),end=M.prediction(s,b,now),rate=M.pace(s,b),minutes=Math.ceil((b.total-M.progress(s,b))*60/rate);
+ const ordinal=k=>{const [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/86400000};
+ const days=end?Math.max(1,ordinal(end)-ordinal(M.dateKey(now))+1):null;
+ const measured=M.sum(M.sessionsFor(s,b.id));
+ return '<section class="reading-estimate"><strong>Stima di lettura</strong>'+stats({'Giorni rimanenti':days===null?'—':days===1?'1 (oggi)':days,'Tempo residuo':Math.floor(minutes/60)+' h '+minutes%60+' min','Velocità':Math.round(rate*10)/10+' pag/h','Fine prevista':fmt(end)})+'<small>'+ (measured.pages>0&&measured.seconds>0?'Basata sulle sessioni del libro.':'Basata sulla velocità impostata nella routine.')+' Giorni di calendario, incluso oggi.</small></section>';
+}
 function item(b){
  const i=s.books.indexOf(b),p=M.progress(s,b),done=M.completion(s,b),isbn=b.isbn.replace(/[- ]/g,''),t=M.sum(M.sessionsFor(s,b.id));
  return card(row(`<div class="cover" role="button" tabindex="0" data-act="pickCover:${i}" data-index="${i}" title="Scegli copertina dal dispositivo" style="cursor:pointer;background:${['#27574b','#954b30','#31506a','#74623b'][i%4]}">${esc(b.title[0])}</div>
  <div class="grow"><small>${done?'Finito il '+fmt(done):M.bookStatus(s,b)}</small><h3>${esc(b.title)}</h3>${esc(b.author)}<br><progress max="${b.total}" value="${p}"></progress><small>${p} / ${b.total} pagine · ${clock(t.seconds)}</small><div class="stars">${'★'.repeat(b.rating||0)}</div></div>`)+
- (b.review?'<p>'+esc(b.review)+'</p>':'<p></p>')+row((!done&&!s.timer?btn('start:'+i,'Leggi','primary')+btn('add:'+i,'+ Sessione'):'')+btn('rate:'+i,done?'Recensione':'Termina')+btn('edit:'+i,'Modifica')))
+ (!done?estimate(b):'')+(b.review?'<p>'+esc(b.review)+'</p>':'<p></p>')+row((!done&&!s.timer?btn('start:'+i,'Leggi','primary')+btn('add:'+i,'+ Sessione'):'')+btn('rate:'+i,done?'Recensione':'Termina')+btn('edit:'+i,'Modifica')))
 }
 function sessions(list){return list.map(x=>`<div class="line row"><small>${fmt(x.date)}</small><div class="grow">${esc(book(x.bookId).title)}<br><small>${esc(x.category)}</small></div>${x.pages} pag. · ${clock(x.seconds)} ${btn('session:'+s.sessions.indexOf(x),'Modifica')}</div>`).join('')||'Nessuna sessione registrata.'}
 function calendar(){
@@ -30,7 +37,7 @@ function render(){
  const reading=s.books.filter(b=>M.bookStatus(s,b)==='In lettura');
  html+=card(stats({'Pagine oggi':t.pages,'Tempo oggi':clock(t.seconds),'Obiettivo':M.target(new Date(),s.settings)+' min'})+'<progress max="'+M.target(new Date(),s.settings)*60+'" value="'+t.seconds+'"></progress>');
  if(!s.books.length)html+=card('<h3>Il tuo diario di lettura</h3><p>Porta qui libri, recensioni e sessioni da un backup Lectio oppure aggiungi il primo libro.</p>'+row(btn('import','Importa backup JSON','primary')+btn('edit:-1','Aggiungi libro')));
- else html+='<h3>In lettura</h3>'+(reading.map(b=>item(b)+'<p>Fine prevista · '+fmt(M.prediction(s,b))+'</p>').join('')||btn('tab:1','Scegli dalla biblioteca'))+'<h3>Oggi nel diario</h3>'+card(sessions(day));
+ else html+='<h3>In lettura</h3>'+(reading.map(item).join('')||btn('tab:1','Scegli dalla biblioteca'))+'<h3>Oggi nel diario</h3>'+card(sessions(day));
  }
  if(page===1||page===2){
  let books=page===1?s.books:M.archive(s,sort).map(x=>book(x.id));
