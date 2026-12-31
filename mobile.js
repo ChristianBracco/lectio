@@ -26,10 +26,11 @@ async function catalogJSON(url){
 }
 window.diary={
  async load(){const n=await local('journal');return n?M.validate(n):null},
- async save(n){M.validate(n);await local('journal',n)},
+ async save(n){M.validate(n);await local('journal',n);backupDirty=true;try{await local('backupDirty',true)}catch{}},
  async import(){const file=await choose('.json,application/json');if(file)return M.validate(JSON.parse(await file.text()))},
  async export(n,k){
  const json=k==='backup',name='Lectio-'+M.dateKey()+'-'+k+(json?'.json':'.csv'),file=new File([json?JSON.stringify(n,null,2):k==='libri'?M.csvBooks(n):M.csv(n)],name,{type:json?'application/json':'text/csv'});
+ if(json&&typeof window.showSaveFilePicker==='function'){try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Backup Lectio',accept:{'application/json':['.json']}}]});const writer=await handle.createWritable();await writer.write(file);await writer.close();return 'verified'}catch(e){if(e.name==='AbortError')return false}}
  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true
  },
@@ -70,7 +71,7 @@ async function checkOffline(){
  if(!worker){setOffline('Preparazione offline: attendi il primo caricamento online');return}
  const channel=new MessageChannel();
  try{const result=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('timeout')),4000);channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data)};worker.postMessage({type:'LECTIO_OFFLINE_CHECK'},[channel.port2])});
- if(result.version==='0.2.3'&&result.ready)setOffline('✓ Lectio pronta per l’utilizzo offline',true);
+ if(result.version==='0.2.4'&&result.ready)setOffline('✓ Lectio pronta per l’utilizzo offline',true);
  else setOffline('Risorse offline incomplete: ricarica quando sei online');
  }catch{setOffline('Verifica offline non riuscita: ricarica quando sei online')}finally{channel.port1.close()}
 }
@@ -109,3 +110,21 @@ local('showGiftAtLaunch').then(value=>{
  if(value!==false)openGift(value===undefined)
 }).catch(()=>{});
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))setTimeout(()=>e.target.scrollIntoView({block:'center'}),350)});
+
+let backupDirty=true,lastBackup=null,storageState='unknown';
+async function loadProtection(){
+ try{lastBackup=await local('lastBackup')||null;backupDirty=(await local('backupDirty'))!==false}catch{}
+ await refreshStorage();
+}
+async function refreshStorage(){
+ try{storageState=navigator.storage?.persisted?(await navigator.storage.persisted()?'granted':'not-granted'):'unsupported'}catch{storageState='unknown'}
+}
+async function requestProtection(){
+ try{if(navigator.storage?.persist)await navigator.storage.persist()}catch{}
+ await refreshStorage();
+}
+async function recordBackup(){
+ lastBackup=Date.now();backupDirty=false;
+ await local('lastBackup',lastBackup);await local('backupDirty',false);
+}
+function backupDue(){return backupDirty&&(!lastBackup||Date.now()-lastBackup>=7*86400000)}
