@@ -47,7 +47,7 @@ I nomi dei menu possono cambiare a seconda del telefono. Consulta la [guida uffi
 
 > Se Android segnala un conflitto o propone una nuova installazione quando hai già Lectio, fermati. **Non disinstallare l’app e non cancellarne i dati.** La versione 0.1.12 ha identificativo `it.lectio.diario` e codice versione `12`.
 
-## Versione web 0.2.1
+## Versione web 0.2.2
 
 La PWA è utilizzabile anche in Chrome ed Edge. Installa dal menu del browser quando disponibile. Attendi la conferma verde delle risorse offline in Oggi o Dati; poi prova a chiudere e riaprire l’app in modalità aereo. Non cancellare i dati del sito durante un aggiornamento.
 

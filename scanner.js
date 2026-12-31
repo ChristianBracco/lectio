@@ -40,18 +40,23 @@ async function scan(){
  v.scrollIntoView({block:'nearest'});
  status.textContent='Centra il codice a barre orizzontalmente. Avvicina il libro finché le barre sono nitide.';
  const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
- let previous='';
+ let frame=0,errors=0;
+ const track=stream.getVideoTracks()[0];
+ try{if(track.getCapabilities?.().focusMode?.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch{}
  async function tick(){
  if(n!==scanGeneration)return;
  if(v.readyState>=2&&v.videoWidth){
- c.width=v.videoWidth;c.height=Math.floor(v.videoHeight*.35);
- ctx.drawImage(v,0,(v.videoHeight-c.height)/2,c.width,c.height,0,0,c.width,c.height);
- let code;try{code=await window.decodeISBN(ctx.getImageData(0,0,c.width,c.height))}catch{stopCamera();status.textContent='Scanner non disponibile. Inserisci il codice manualmente.';return}if(n!==scanGeneration)return;
- if(/^97[89]\d{10}$/.test(code)){
- if(previous===code){D.querySelector('[name=isbn]').value=code;stopCamera();lookup();return}
- previous=code;
- }}
- scanTimeout=setTimeout(tick,180)
+ const w=v.videoWidth,h=v.videoHeight;
+ // Alternate full frame and a wide central region; portrait frames work too.
+ const crop=frame++%2===1,sw=crop?Math.round(w*.90):w,sh=crop?Math.round(h*.70):h;
+ c.width=sw;c.height=sh;
+ ctx.drawImage(v,(w-sw)/2,(h-sh)/2,sw,sh,0,0,sw,sh);
+ let code='';try{code=await window.decodeISBN(ctx.getImageData(0,0,sw,sh));errors=0}catch(e){console.warn('ISBN decoder',e);if(++errors>=3){stopCamera();status.textContent='Motore scanner non disponibile. Ricarica Lectio online o inserisci il codice manualmente.';return}}
+ if(n!==scanGeneration)return;
+ if(code){D.querySelector('[name=isbn]').value=code;stopCamera();lookup();return}
+ if(frame===12)status.textContent='Nessun ISBN ancora: allontana leggermente il libro, poi avvicinalo lentamente. Inquadra tutte le barre e cerca una buona luce.';
+ }
+ scanTimeout=setTimeout(tick,220)
  }
  await tick()
  }catch(e){if(n!==scanGeneration)return;stopCamera();status.textContent='Fotocamera non disponibile. Controlla i permessi della fotocamera nel browser, oppure scrivi il codice.'}

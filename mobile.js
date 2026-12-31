@@ -53,7 +53,14 @@ window.diary={
 };
 function photoData(im){const c=document.createElement('canvas'),r=Math.min(1,640/Math.max(im.width,im.height));c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
 ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>new URL('zxing_reader.wasm',document.baseURI).href}});
-window.decodeISBN=async data=>(await ZXingWASM.readBarcodes(data,{formats:['EAN13'],tryHarder:true}))[0]?.text||'';
+window.validISBN=raw=>{const code=String(raw||'').replace(/\D/g,'');return /^97[89]\d{10}$/.test(code)&&[...code].reduce((sum,d,i)=>sum+Number(d)*(i%2?3:1),0)%10===0?code:''};
+let nativeDetector;
+window.decodeISBN=async data=>{
+ if(nativeDetector===undefined){nativeDetector=null;try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('ean_13'))nativeDetector=new BarcodeDetector({formats:['ean_13']})}catch{}}
+ if(nativeDetector)try{for(const r of await nativeDetector.detect(data)){const code=validISBN(r.rawValue);if(code)return code}}catch{}
+ const results=await ZXingWASM.readBarcodes(data,{formats:['EAN13'],tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true});
+ for(const r of results){const code=validISBN(r.text);if(code)return code}return '';
+};
 let offline='Verifica delle risorse offline…',offlineReady=false;
 function offlineMarkup(){return '<span data-offline role="status" class="offline-status '+(offlineReady?'offline-ready':'')+'">'+offline+'</span>'}
 function setOffline(message,ready=false){offline=message;offlineReady=ready;document.querySelectorAll('[data-offline]').forEach(o=>{o.textContent=message;o.classList.toggle('offline-ready',ready)})}
@@ -63,7 +70,7 @@ async function checkOffline(){
  if(!worker){setOffline('Preparazione offline: attendi il primo caricamento online');return}
  const channel=new MessageChannel();
  try{const result=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('timeout')),4000);channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data)};worker.postMessage({type:'LECTIO_OFFLINE_CHECK'},[channel.port2])});
- if(result.version==='0.2.1'&&result.ready)setOffline('✓ Lectio pronta per l’utilizzo offline',true);
+ if(result.version==='0.2.2'&&result.ready)setOffline('✓ Lectio pronta per l’utilizzo offline',true);
  else setOffline('Risorse offline incomplete: ricarica quando sei online');
  }catch{setOffline('Verifica offline non riuscita: ricarica quando sei online')}finally{channel.port1.close()}
 }
