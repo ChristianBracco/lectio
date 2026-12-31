@@ -54,8 +54,27 @@ window.diary={
 function photoData(im){const c=document.createElement('canvas'),r=Math.min(1,640/Math.max(im.width,im.height));c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
 ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>new URL('zxing_reader.wasm',document.baseURI).href}});
 window.decodeISBN=async data=>(await ZXingWASM.readBarcodes(data,{formats:['EAN13'],tryHarder:true}))[0]?.text||'';
-let offline='Connessione necessaria per il primo avvio';
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offline='Diario disponibile offline';const o=document.getElementById('offline');if(o)o.textContent=offline}).catch(()=>{offline='Modalità offline non attiva'});
+let offline='Verifica delle risorse offline…',offlineReady=false;
+function offlineMarkup(){return '<span data-offline role="status" class="offline-status '+(offlineReady?'offline-ready':'')+'">'+offline+'</span>'}
+function setOffline(message,ready=false){offline=message;offlineReady=ready;document.querySelectorAll('[data-offline]').forEach(o=>{o.textContent=message;o.classList.toggle('offline-ready',ready)})}
+async function checkOffline(){
+ if(!('serviceWorker' in navigator)){setOffline('Modalità offline non supportata');return}
+ const worker=navigator.serviceWorker.controller;
+ if(!worker){setOffline('Preparazione offline: attendi il primo caricamento online');return}
+ const channel=new MessageChannel();
+ try{const result=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('timeout')),4000);channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data)};worker.postMessage({type:'LECTIO_OFFLINE_CHECK'},[channel.port2])});
+ if(result.version==='0.2.1'&&result.ready)setOffline('✓ Lectio pronta per l’utilizzo offline',true);
+ else setOffline('Risorse offline incomplete: ricarica quando sei online');
+ }catch{setOffline('Verifica offline non riuscita: ricarica quando sei online')}finally{channel.port1.close()}
+}
+if('serviceWorker' in navigator){
+ const initialController=navigator.serviceWorker.controller;let reloading=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(initialController&&navigator.serviceWorker.controller!==initialController&&!reloading){reloading=true;location.reload();return}checkOffline()});
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{checkOffline();if(navigator.onLine)reg.update().catch(()=>{})}).catch(()=>setOffline('Modalità offline non attiva'));
+ window.addEventListener('online',()=>{checkOffline();navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})});
+ window.addEventListener('offline',checkOffline);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkOffline()});
+}else setOffline('Modalità offline non supportata');
 const gift=document.getElementById('gift');
 let giftSetting;
 function openGift(ask){

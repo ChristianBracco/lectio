@@ -1,10 +1,20 @@
-const key='lectio-public-020',files=['./','index.html','shared.js','reader.js','mobile.js','ui.js','supporto.js','scanner.js','style.css','app.webmanifest','icon.png','zxing_reader.wasm'];
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files)).then(()=>self.skipWaiting()));
-self.onactivate=e=>e.waitUntil(self.clients.claim());
-self.onfetch=e=>{
- const u=new URL(e.request.url);
- if(e.request.method!=='GET'||u.origin!==location.origin)return;
- const path=u.pathname.slice(new URL(self.registration.scope).pathname.length);
- if(!files.includes(path||'./'))return;
- e.respondWith(caches.open(key).then(c=>c.match(path||'./')).then(r=>r||fetch(e.request)))
-}
+const key='lectio-public-021';
+const files=['./','index.html','shared.js','reader.js','mobile.js','ui.js','supporto.js','scanner.js','style.css','app.webmanifest','icon.png','icon-192.png','icon-512.png','zxing_reader.wasm'];
+const urls=files.map(f=>new URL(f,self.registration.scope).href);
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(key);
+ await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{
+ if(e.request.method!=='GET')return;
+ const u=new URL(e.request.url);u.search='';u.hash='';
+ const url=e.request.mode==='navigate'&&urls.includes(u.href)?urls[0]:u.href;
+ if(!urls.includes(url))return;
+ e.respondWith((async()=>{const cache=await caches.open(key);return (await cache.match(url))||fetch(e.request)})());
+});
+self.addEventListener('message',e=>{
+ if(e.data?.type!=='LECTIO_OFFLINE_CHECK'||!e.ports[0])return;
+ e.waitUntil((async()=>{try{const cache=await caches.open(key);const missing=[];for(const url of urls){const r=await cache.match(url);if(!r||!r.ok)missing.push(url)}e.ports[0].postMessage({version:'0.2.1',ready:missing.length===0,missing});}catch{e.ports[0].postMessage({version:'0.2.1',ready:false})}})());
+});

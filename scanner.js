@@ -10,7 +10,7 @@ window.addEventListener('pagehide',endEditor);
 function scannerPanel(b){
  return row(field('ISBN','isbn',b.isbn)+sel('Tipo','type',M.TYPES,b.type))+
  row(btn('scan','Scansiona ISBN','primary')+btn('lookup','Cerca per ISBN'))+
- '<div hidden><video muted playsinline autoplay style="display:block;width:100%;max-height:240px;background:#102d25;margin:8px 0;border-radius:10px"></video>'+btn('stopScan','Ferma fotocamera')+'</div><small role="status" id="feedback" style="display:block;margin:8px 0">La lettura avviene su iPhone. Per la ricerca viene inviato solo il codice ai cataloghi online.</small>'
+ '<div hidden><video muted playsinline autoplay style="display:block;width:100%;max-height:240px;background:#102d25;margin:8px 0;border-radius:10px"></video>'+btn('stopScan','Ferma fotocamera')+'</div><small role="status" id="feedback" style="display:block;margin:8px 0">La lettura avviene sul dispositivo. Per la ricerca viene inviato solo il codice ai cataloghi online.</small>'
 }
 async function lookup(){
  const n=++searchGeneration,form=D.querySelector('form'),f=form.elements,status=$('#feedback'),raw=f.isbn.value;
@@ -54,5 +54,5 @@ async function scan(){
  scanTimeout=setTimeout(tick,180)
  }
  await tick()
- }catch(e){if(n!==scanGeneration)return;stopCamera();status.textContent='Fotocamera non disponibile. Controlla i permessi della fotocamera in Safari, oppure scrivi il codice.'}
+ }catch(e){if(n!==scanGeneration)return;stopCamera();status.textContent='Fotocamera non disponibile. Controlla i permessi della fotocamera nel browser, oppure scrivi il codice.'}
 }

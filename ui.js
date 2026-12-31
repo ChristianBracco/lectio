@@ -2,14 +2,14 @@ const $=q=>document.querySelector(q),D=$('dialog'),db=window.diary,esc=x=>String
 let s,page=0,year=new Date().getFullYear(),sort='Data',busy=false,toast;
 const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${a}">${esc(t)}</button>`,opts=(arr,v)=>arr.map(a=>`<option ${v===a?'selected':''}>${esc(a)}</option>`).join(''),field=(l,n,v='',type='text',extra='')=>`<label>${l}<input name="${n}" type="${type}" value="${esc(v)}" ${extra}></label>`,num=(l,n,v,min=1)=>field(l,n,v,'number','required min='+min),sel=(l,n,arr,v)=>`<label>${l}<select name="${n}">${opts(arr,v)}</select></label>`,row=x=>'<div class="row">'+x+'</div>',card=x=>'<article>'+x+'</article>',book=id=>s.books.find(b=>b.id===id),stats=o=>row(Object.entries(o).map(([k,v])=>`<div class="grow"><small>${k}</small><b>${esc(v)}</b></div>`).join(''));
 function notify(t){const o=$('output');o.innerText=t;o.hidden=false;clearTimeout(toast);toast=setTimeout(()=>o.hidden=true,3200)}
-async function save(n){if(busy)return;busy=true;try{M.validate(n);await db.save(n);s=n;D.close();render();notify('Salvato su iPhone')}finally{busy=false}}
+async function save(n){if(busy)return;busy=true;try{M.validate(n);await db.save(n);s=n;D.close();render();notify('Salvato sul dispositivo')}finally{busy=false}}
 function form(title,html,fn,label='Salva'){
  D.innerHTML=`<form><h3>${title}</h3>${html}<header>${btn('cancel','Annulla')}<button class="primary">${label}</button></header></form>`;
  D.querySelector('form').onsubmit=async e=>{e.preventDefault();try{await fn(Object.fromEntries(new FormData(e.target)))}catch(err){alert(err.message)}};D.showModal()
 }
 function item(b){
  const i=s.books.indexOf(b),p=M.progress(s,b),done=M.completion(s,b),isbn=b.isbn.replace(/[- ]/g,''),t=M.sum(M.sessionsFor(s,b.id));
- return card(row(`<div class="cover" role="button" tabindex="0" data-act="pickCover:${i}" data-index="${i}" title="Scegli copertina da iPhone" style="cursor:pointer;background:${['#27574b','#954b30','#31506a','#74623b'][i%4]}">${esc(b.title[0])}</div>
+ return card(row(`<div class="cover" role="button" tabindex="0" data-act="pickCover:${i}" data-index="${i}" title="Scegli copertina dal dispositivo" style="cursor:pointer;background:${['#27574b','#954b30','#31506a','#74623b'][i%4]}">${esc(b.title[0])}</div>
  <div class="grow"><small>${done?'Finito il '+fmt(done):M.bookStatus(s,b)}</small><h3>${esc(b.title)}</h3>${esc(b.author)}<br><progress max="${b.total}" value="${p}"></progress><small>${p} / ${b.total} pagine · ${clock(t.seconds)}</small><div class="stars">${'★'.repeat(b.rating||0)}</div></div>`)+
  (b.review?'<p>'+esc(b.review)+'</p>':'<p></p>')+row((!done&&!s.timer?btn('start:'+i,'Leggi','primary')+btn('add:'+i,'+ Sessione'):'')+btn('rate:'+i,done?'Recensione':'Termina')+btn('edit:'+i,'Modifica')))
 }
@@ -26,7 +26,7 @@ function render(){
  let html='<header><h2>'+tabs[page]+'</h2>'+([4,5].includes(page)?row(btn('prev','‹')+year+btn('next','›')):page<2?btn('edit:-1','+ Libro','primary'):page===3?btn('add:-1','+ Sessione','primary'):'')+'</header>';
  const list=[...s.sessions].sort((a,b)=>b.date.localeCompare(a.date)),day=list.filter(x=>x.date===today()),t=M.sum(day),ch=M.challenge(s,year),running=s.timer;
  if(running)html+=card(row('<div class="grow">'+esc(book(running.bookId).title)+'</div><time>'+clock(Math.floor(M.elapsed(running)/1000))+'</time>'+btn('pause',running.since?'Pausa':'Riprendi')+btn('end','Concludi','primary')+btn('discard','Annulla')));
- if(page===0){if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)html+=card('<strong>Installa Lectio</strong><br>In Safari tocca Condividi → Aggiungi alla schermata Home. Apri l’icona prima di iniziare.');
+ if(page===0){html+=card(offlineMarkup());if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)html+=card('<strong>Installa Lectio</strong><br>Su iPhone: Safari → Condividi → Aggiungi alla schermata Home. Su Android o PC: menu del browser → Installa app (se disponibile). Apri l’icona prima di iniziare.');
  const reading=s.books.filter(b=>M.bookStatus(s,b)==='In lettura');
  html+=card(stats({'Pagine oggi':t.pages,'Tempo oggi':clock(t.seconds),'Obiettivo':M.target(new Date(),s.settings)+' min'})+'<progress max="'+M.target(new Date(),s.settings)*60+'" value="'+t.seconds+'"></progress>');
  if(!s.books.length)html+=card('<h3>Il tuo diario di lettura</h3><p>Porta qui libri, recensioni e sessioni da un backup Lectio oppure aggiungi il primo libro.</p>'+row(btn('import','Importa backup JSON','primary')+btn('edit:-1','Aggiungi libro')));
@@ -39,7 +39,7 @@ function render(){
  if(page===3)html+=card(sessions(list));
  if(page===4)html+=card(stats({'Nuove letture':ch.fresh+' / '+ch.goal.fresh,'Riletture':ch.again+' / '+ch.goal.again,'Libri finiti':ch.list.length})+'<p></p>'+btn('goal','Modifica obiettivi'))+'<div class="grid">'+ch.list.map(x=>item(book(x.id))).join('')+'</div>';
  if(page===5){const r=list.filter(x=>x.date.startsWith(year+'-')),z=M.sum(r);html+=card(stats({'Giorni di lettura':new Set(r.map(x=>x.date)).size,'Pagine registrate':z.pages,'Tempo':clock(z.seconds)}))+'<p>In verde i giorni di lettura. </p>'+calendar()}
- if(page===6)html+=supportCard()+card('<h3>Preferenze</h3><label class="giftSwitch"><input id="showGift" type="checkbox" '+(giftSetting===true?'checked':'')+'> Mostra la dedica all’avvio</label>'+btn('reread','Rileggi la dedica'))+card('<h3>Lectio su iPhone</h3><span id="offline">'+offline+'</span><p>In Safari scegli Condividi → Aggiungi alla schermata Home. Apri Lectio dalla nuova icona prima di importare i dati.</p><small>Il diario è locale. Conserva un backup in File prima di rimuovere l’app. Le immagini personali non sono incluse nel JSON.</small>')+card('<h3>Trasferisci il diario</h3><p>Ogni dispositivo conserva una copia indipendente. L’importazione sostituisce il diario locale.</p>'+row(btn('export:backup','Esporta JSON','primary')+btn('import','Importa JSON')))+card('<h3>Fogli di calcolo</h3>'+row(btn('export:libri','Libri CSV')+btn('export:sessioni','Sessioni CSV')))+card('<h3>Routine</h3>'+btn('routine','Modifica minuti e velocità'))+card('<h3>Privacy</h3><p>Libri, recensioni e sessioni sono salvati in questo browser. Le immagini della fotocamera vengono elaborate sul dispositivo. Per cercare libri e copertine Lectio invia il codice ISBN o l’identificativo del volume a Google Libri e Open Library. I siti esterni ricevono i normali dati di connessione.</p>');
+ if(page===6)html+=supportCard()+card('<h3>Preferenze</h3><label class="giftSwitch"><input id="showGift" type="checkbox" '+(giftSetting===true?'checked':'')+'> Mostra la dedica all’avvio</label>'+btn('reread','Rileggi la dedica'))+card('<h3>Lectio sul dispositivo</h3>'+offlineMarkup()+'<p>Installa Lectio dal menu del browser (su iPhone: Condividi → Aggiungi alla schermata Home). Apri la nuova icona prima di importare i dati.</p><small>Il diario è locale. Conserva un backup in File prima di rimuovere l’app. Le immagini personali non sono incluse nel JSON.</small>')+card('<h3>Trasferisci il diario</h3><p>Ogni dispositivo conserva una copia indipendente. L’importazione sostituisce il diario locale.</p>'+row(btn('export:backup','Esporta JSON','primary')+btn('import','Importa JSON')))+card('<h3>Fogli di calcolo</h3>'+row(btn('export:libri','Libri CSV')+btn('export:sessioni','Sessioni CSV')))+card('<h3>Routine</h3>'+btn('routine','Modifica minuti e velocità'))+card('<h3>Privacy</h3><p>Libri, recensioni e sessioni sono salvati in questo browser. Le immagini della fotocamera vengono elaborate sul dispositivo. Per cercare libri e copertine Lectio invia il codice ISBN o l’identificativo del volume a Google Libri e Open Library. I siti esterni ricevono i normali dati di connessione.</p>');
  $('main').innerHTML=html;if(db.cover)loadCovers();
  if($('#sort'))$('#sort').onchange=e=>{sort=e.target.value;render()};
  const q=$('[type=search]');if(q)q.oninput=()=>document.querySelectorAll('.grid article').forEach(el=>el.hidden=!el.innerText.toLowerCase().includes(q.value.toLowerCase())&&!el.textContent.toLowerCase().includes(q.value.toLowerCase()));
@@ -72,7 +72,7 @@ async function act(key){
  case 'star':{let h=D.querySelector('[name=rating]');h.value=+h.value===i?0:i;D.querySelectorAll('.stars button').forEach((el,j)=>el.textContent=j<h.value?'★':'☆');break}
  case 'add':session(b);break;
  case 'session':session(book(x.bookId),x);break;
- case 'deleteBook':if(t?.bookId===b.id)throw Error('Concludi il cronometro prima di eliminare il libro.');if(confirm('Eliminare libro, recensione e sessioni da iPhone?'))await save({...s,active:s.active===b.id?null:s.active,books:s.books.filter(v=>v!==b),sessions:s.sessions.filter(v=>v.bookId!==b.id)});break;
+ case 'deleteBook':if(t?.bookId===b.id)throw Error('Concludi il cronometro prima di eliminare il libro.');if(confirm('Eliminare libro, recensione e sessioni dal dispositivo?'))await save({...s,active:s.active===b.id?null:s.active,books:s.books.filter(v=>v!==b),sessions:s.sessions.filter(v=>v.bookId!==b.id)});break;
  case 'deleteSession':if(confirm('Eliminare la sessione?'))await save({...s,sessions:s.sessions.filter(v=>v!==x)});break;
  case 'start':await save({...s,active:b.id,books:s.books.map(v=>v===b?{...v,started:true}:v),timer:{date:today(),bookId:b.id,category:'Altro',ms:0,since:Date.now()}});break;
  case 'pause':await save({...s,timer:{...t,ms:M.elapsed(t),since:t.since?null:Date.now()}});break;
@@ -81,7 +81,7 @@ async function act(key){
  case 'reread':openGift(false);break;case 'routine':form('Routine',num('Minuti feriali','weekday',s.settings.weekday)+num('Minuti festivi','weekend',s.settings.weekend)+num('Pagine per ora','pace',s.settings.pace),f=>save({...s,settings:{weekday:+f.weekday,weekend:+f.weekend,pace:+f.pace}}));break;
  case 'goal':{const g=M.challenge(s,year).goal;form('Sfida '+year,num('Nuove letture','fresh',g.fresh,0)+num('Riletture','again',g.again,0),f=>save({...s,goals:{...s.goals,[year]:{fresh:+f.fresh,again:+f.again}}}));break}
  case 'export':if(await db.export(s,k))notify('File esportato');break;
- case 'import':{const n=await db.import();if(n&&confirm('Importare '+n.books.length+' libri e '+n.sessions.length+' sessioni? Il diario su iPhone verrà sostituito.')){page=0;await save(n)}break}
+ case 'import':{const n=await db.import();if(n&&confirm('Importare '+n.books.length+' libri e '+n.sessions.length+' sessioni? Il diario sul dispositivo verrà sostituito.')){page=0;await save(n)}break}
  }}
 document.onclick=e=>{const a=e.target.closest('[data-act]');if(a&&!busy)act(a.dataset.act).catch(err=>alert(err.message))};
 setInterval(()=>{if(s?.timer&&$('time'))$('time').textContent=clock(Math.floor(M.elapsed(s.timer)/1000))},500);
@@ -100,8 +100,8 @@ function loadCovers(){
  try{
  const src=await db.cover({id,isbn,volume});if(!el.isConnected)continue;
  if(src){const img=new Image();img.alt='Copertina';img.src=src;el.append(img)}
- else el.title=(isbn?'Copertina non trovata':'ISBN mancante')+' · tocca per scegliere una foto da iPhone';
- }catch{el.title='Tocca per scegliere una foto da iPhone'}
+ else el.title=(isbn?'Copertina non trovata':'ISBN mancante')+' · tocca per scegliere una foto dal dispositivo';
+ }catch{el.title='Tocca per scegliere una foto dal dispositivo'}
  }}
  for(let i=0;i<4;i++)worker()
 }
